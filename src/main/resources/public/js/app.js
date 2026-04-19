@@ -1,73 +1,68 @@
 document.addEventListener('DOMContentLoaded', function() {
-    const cityInput = document.getElementById('cityInput');
-    const searchBtn = document.getElementById('searchBtn');
-    const btnText = searchBtn.querySelector('.btn-text');
-    const btnLoading = searchBtn.querySelector('.btn-loading');
-    const loadingSection = document.getElementById('loadingSection');
-    const resultSection = document.getElementById('resultSection');
-    const errorSection = document.getElementById('errorSection');
-    const errorMessage = document.getElementById('errorMessage');
-    const retryBtn = document.getElementById('retryBtn');
-    const cityBtns = document.querySelectorAll('.city-btn');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const chatMessages = document.getElementById('chatMessages');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const exampleBtns = document.querySelectorAll('.example-btn');
 
-    let lastCity = '';
-
-    function hideAllSections() {
-        loadingSection.style.display = 'none';
-        resultSection.style.display = 'none';
-        errorSection.style.display = 'none';
-    }
+    let messageHistory = [];
 
     function showLoading() {
-        hideAllSections();
-        loadingSection.style.display = 'flex';
-        btnText.style.display = 'none';
-        btnLoading.style.display = 'inline';
-        searchBtn.disabled = true;
+        loadingOverlay.style.display = 'flex';
+        sendBtn.disabled = true;
+        userInput.disabled = true;
     }
 
     function hideLoading() {
-        btnText.style.display = 'inline';
-        btnLoading.style.display = 'none';
-        searchBtn.disabled = false;
+        loadingOverlay.style.display = 'none';
+        sendBtn.disabled = false;
+        userInput.disabled = false;
+        userInput.focus();
     }
 
-    function showResult(data) {
-        hideAllSections();
-        resultSection.style.display = 'block';
-        resultSection.classList.add('fade-in');
-
-        const weatherData = data.weatherData;
-
-        document.getElementById('cityName').textContent = 
-            `${weatherData.city}, ${weatherData.country}`;
-        document.getElementById('weatherDesc').textContent = 
-            `${weatherData.weatherDescription} (${weatherData.weatherMain})`;
-        document.getElementById('temperature').textContent = 
-            weatherData.temperature.toFixed(1);
-        document.getElementById('feelsLike').textContent = 
-            `${weatherData.feelsLike.toFixed(1)}°C`;
-        document.getElementById('humidity').textContent = 
-            `${weatherData.humidity.toFixed(0)}%`;
-        document.getElementById('windSpeed').textContent = 
-            `${weatherData.windSpeed.toFixed(1)} m/s`;
-        document.getElementById('pressure').textContent = 
-            `${weatherData.pressure} hPa`;
-        document.getElementById('visibility').textContent = 
-            `${weatherData.visibility} m`;
-
-        const recommendationContent = document.getElementById('recommendationContent');
-        const formattedRecommendation = formatRecommendation(data.clothingRecommendation);
-        recommendationContent.innerHTML = formattedRecommendation;
+    function switchToChat() {
+        welcomeScreen.style.display = 'none';
+        chatMessages.style.display = 'block';
     }
 
-    function formatRecommendation(text) {
-        if (!text) return '';
+    function addMessage(content, isUser = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'user-message' : 'agent-message'}`;
+        
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = isUser ? '👤' : '🤖';
+        
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble';
+        
+        if (isUser) {
+            bubble.innerHTML = `<p>${escapeHtml(content)}</p>`;
+        } else {
+            bubble.innerHTML = formatMessage(content);
+        }
+        
+        if (isUser) {
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(bubble);
+        } else {
+            messageDiv.appendChild(bubble);
+            messageDiv.appendChild(avatar);
+        }
+        
+        chatMessages.appendChild(messageDiv);
+        
+        messageDiv.classList.add('fade-in');
+        scrollToBottom();
+    }
 
-        text = text.trim();
+    function formatMessage(content) {
+        if (!content) return '';
+        
         let html = '';
-        const lines = text.split('\n');
-
+        const lines = content.split('\n');
+        
         lines.forEach(line => {
             line = line.trim();
             if (line) {
@@ -76,46 +71,64 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (match) {
                         const title = match[1];
                         const content = match[2].trim();
-                        html += `<div class="rec-block">
-                            <div class="rec-title">${title}</div>
-                            <div class="rec-content">${content || ''}</div>
+                        html += `<div class="message-section">
+                            <div class="section-title">${escapeHtml(title)}</div>
+                            <div class="section-content">${escapeHtml(content || '')}</div>
                         </div>`;
                     } else {
-                        html += `<p class="rec-paragraph">${line}</p>`;
+                        html += `<p>${escapeHtml(line)}</p>`;
                     }
+                } else if (line.includes('**')) {
+                    line = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    html += `<p>${line}</p>`;
                 } else {
-                    html += `<p class="rec-paragraph">${line}</p>`;
+                    html += `<p>${escapeHtml(line)}</p>`;
                 }
             }
         });
-
+        
         return html;
     }
 
-    function showError(message) {
-        hideAllSections();
-        errorSection.style.display = 'block';
-        errorSection.classList.add('fade-in');
-        errorMessage.textContent = message;
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
     }
 
-    async function searchWeather(city) {
-        if (!city || city.trim() === '') {
-            showError('请输入城市名称');
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function sendMessage(message) {
+        if (!message || message.trim() === '') {
             return;
         }
 
-        city = city.trim();
-        lastCity = city;
+        message = message.trim();
+        
+        switchToChat();
+        
+        addMessage(message, true);
+        userInput.value = '';
+        
+        messageHistory.push({
+            role: 'user',
+            content: message
+        });
 
         showLoading();
 
         try {
-            const response = await fetch(`/api/weather?city=${encodeURIComponent(city)}`, {
-                method: 'GET',
+            const response = await fetch('/api/agent/chat', {
+                method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                }
+                },
+                body: JSON.stringify({
+                    message: message
+                })
             });
 
             if (!response.ok) {
@@ -123,87 +136,49 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             const data = await response.json();
+            hideLoading();
 
             if (data.success) {
-                showResult(data);
+                let responseContent = data.message;
+                
+                addMessage(responseContent, false);
+                
+                messageHistory.push({
+                    role: 'assistant',
+                    content: responseContent
+                });
             } else {
-                throw new Error(data.message || '查询失败');
+                addMessage(data.message || '抱歉，处理您的请求时遇到问题。', false);
             }
 
         } catch (error) {
-            console.error('查询天气时发生错误:', error);
-            showError(error.message || '网络请求失败，请检查网络连接后重试');
-        } finally {
+            console.error('发送消息时发生错误:', error);
             hideLoading();
+            addMessage('抱歉，网络请求失败，请检查网络连接后重试。', false);
         }
     }
 
-    searchBtn.addEventListener('click', function() {
-        const city = cityInput.value.trim();
-        searchWeather(city);
+    sendBtn.addEventListener('click', function() {
+        const message = userInput.value.trim();
+        sendMessage(message);
     });
 
-    cityInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            const city = cityInput.value.trim();
-            searchWeather(city);
+    userInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            sendMessage(message);
         }
     });
 
-    cityBtns.forEach(btn => {
+    exampleBtns.forEach(btn => {
         btn.addEventListener('click', function() {
-            const city = this.getAttribute('data-city');
-            cityInput.value = city;
-            searchWeather(city);
+            const question = this.getAttribute('data-question');
+            if (question) {
+                sendMessage(question);
+            }
         });
     });
 
-    retryBtn.addEventListener('click', function() {
-        if (lastCity) {
-            searchWeather(lastCity);
-        } else {
-            hideAllSections();
-            cityInput.focus();
-        }
-    });
-
-    cityInput.focus();
-
-    addCustomStyles();
+    userInput.focus();
 });
-
-function addCustomStyles() {
-    const style = document.createElement('style');
-    style.textContent = `
-        .rec-block {
-            margin-bottom: 20px;
-            padding: 16px;
-            background: white;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-        }
-        
-        .rec-title {
-            font-weight: 600;
-            color: #4f46e5;
-            font-size: 1.1rem;
-            margin-bottom: 8px;
-        }
-        
-        .rec-content {
-            color: #374151;
-            line-height: 1.8;
-        }
-        
-        .rec-paragraph {
-            color: #374151;
-            line-height: 1.8;
-            margin-bottom: 12px;
-        }
-        
-        .rec-paragraph:last-child {
-            margin-bottom: 0;
-        }
-    `;
-    document.head.appendChild(style);
-}
