@@ -208,7 +208,6 @@ body {
 
 .user-message {
     align-self: flex-end;
-    flex-direction: row-reverse;
 }
 
 .agent-message {

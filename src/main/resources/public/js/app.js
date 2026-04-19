@@ -44,11 +44,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         if (isUser) {
-            messageDiv.appendChild(avatar);
             messageDiv.appendChild(bubble);
+            messageDiv.appendChild(avatar);
         } else {
-            messageDiv.appendChild(bubble);
             messageDiv.appendChild(avatar);
+            messageDiv.appendChild(bubble);
         }
         
         chatMessages.appendChild(messageDiv);
