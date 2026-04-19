@@ -3,104 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>天气助手 - 智能穿衣推荐系统</title>
+    <title>AI Agent 天气助手</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>天气助手</h1>
-            <p class="subtitle">智能穿衣推荐系统</p>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🤖</span>
+                    <h1>AI Agent 天气助手</h1>
+                </div>
+                <p class="subtitle">智能对话，精准推荐</p>
+            </div>
         </header>
 
-        <main>
-            <section class="search-section">
-                <div class="search-box">
-                    <input 
-                        type="text" 
-                        id="cityInput" 
-                        placeholder="请输入城市名称（如：北京、Shanghai、Tokyo）"
-                        autocomplete="off"
-                    >
-                    <button id="searchBtn" class="btn btn-primary">
-                        <span class="btn-text">查询</span>
-                        <span class="btn-loading" style="display:none;">查询中...</span>
-                    </button>
-                </div>
-                <div class="quick-cities">
-                    <span class="quick-label">热门城市：</span>
-                    <button class="city-btn" data-city="北京">北京</button>
-                    <button class="city-btn" data-city="上海">上海</button>
-                    <button class="city-btn" data-city="广州">广州</button>
-                    <button class="city-btn" data-city="深圳">深圳</button>
-                    <button class="city-btn" data-city="杭州">杭州</button>
-                    <button class="city-btn" data-city="Tokyo">东京</button>
-                </div>
-            </section>
-
-            <section id="loadingSection" class="loading-section" style="display:none;">
-                <div class="loading-spinner"></div>
-                <p class="loading-text">正在获取天气信息并生成穿衣建议...</p>
-            </section>
-
-            <section id="resultSection" class="result-section" style="display:none;">
-                <div class="weather-card">
-                    <h2 class="section-title">当前天气</h2>
-                    <div class="weather-info">
-                        <div class="weather-main">
-                            <div class="city-name" id="cityName">--</div>
-                            <div class="weather-desc" id="weatherDesc">--</div>
-                        </div>
-                        <div class="temperature">
-                            <span class="temp-value" id="temperature">--</span>
-                            <span class="temp-unit">°C</span>
-                        </div>
-                    </div>
-                    <div class="weather-details">
-                        <div class="detail-item">
-                            <span class="detail-label">体感温度</span>
-                            <span class="detail-value" id="feelsLike">--°C</span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="detail-label">湿度</span>
-                            <span class="detail-value" id="humidity">--%</span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="detail-label">风速</span>
-                            <span class="detail-value" id="windSpeed">-- m/s</span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="detail-label">气压</span>
-                            <span class="detail-value" id="pressure">-- hPa</span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="detail-label">能见度</span>
-                            <span class="detail-value" id="visibility">-- m</span>
+        <main class="main-content">
+            <div class="chat-container" id="chatContainer">
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-icon">🌤️</div>
+                    <h2>欢迎使用 AI Agent 天气助手</h2>
+                    <p class="welcome-desc">我可以帮您查询天气信息和获取智能穿衣建议</p>
+                    <div class="example-questions">
+                        <p class="examples-title">试试这些问题：</p>
+                        <div class="example-buttons">
+                            <button class="example-btn" data-question="帮我查查今天北京的天气">
+                                <span class="example-icon">🔍</span>
+                                <span>帮我查查今天北京的天气</span>
+                            </button>
+                            <button class="example-btn" data-question="我在北京，帮我看一下今天我该穿什么？">
+                                <span class="example-icon">👔</span>
+                                <span>我在北京，帮我看一下今天我该穿什么？</span>
+                            </button>
+                            <button class="example-btn" data-question="上海今天天气怎么样？适合穿什么衣服？">
+                                <span class="example-icon">🌧️</span>
+                                <span>上海今天天气怎么样？适合穿什么衣服？</span>
+                            </button>
+                            <button class="example-btn" data-question="广州现在的温度是多少？">
+                                <span class="example-icon">🌡️</span>
+                                <span>广州现在的温度是多少？</span>
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="recommendation-card">
-                    <h2 class="section-title">穿衣建议</h2>
-                    <div class="recommendation-content" id="recommendationContent">
-                        <p class="placeholder-text">输入城市查询后将显示智能穿衣建议</p>
-                    </div>
-                </div>
-            </section>
-
-            <section id="errorSection" class="error-section" style="display:none;">
-                <div class="error-card">
-                    <div class="error-icon">⚠️</div>
-                    <h3 class="error-title">查询失败</h3>
-                    <p class="error-message" id="errorMessage">--</p>
-                    <button id="retryBtn" class="btn btn-secondary">重新查询</button>
-                </div>
-            </section>
+                <div class="chat-messages" id="chatMessages" style="display: none;"></div>
+            </div>
         </main>
 
-        <footer>
-            <p>基于 LangChain4j + DeepSeek + OpenWeatherMap 构建</p>
+        <footer class="input-footer">
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        id="userInput" 
+                        placeholder="输入您的问题，例如：帮我查查今天北京的天气"
+                        autocomplete="off"
+                    >
+                    <button id="sendBtn" class="send-btn" title="发送">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="input-hint">按 Enter 发送，Shift+Enter 换行</p>
+            </div>
         </footer>
+
+        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="loading-content">
+                <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <p class="loading-text">AI Agent 正在思考...</p>
+            </div>
+        </div>
     </div>
 
     <script src="js/app.js"></script>
